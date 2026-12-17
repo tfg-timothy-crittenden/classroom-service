@@ -14,22 +14,10 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}
+    uses: tfg-timothy-crittenden/ci-workflows/.github/workflows/java-publish.yml@36d811ef97ab3b0686849f666bbfd985a78d2823 # v1.1.0
+    with:
+      sonar-project-key: tfg-timothy-crittenden_classroom-service
+      sonar-coverage-path: target/site/jacoco/jacoco.xml
+      image-tags: ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
