@@ -24,7 +24,8 @@ class ClassroomAuthorizationServiceTest {
             if (Long.valueOf(7L).equals(classroomId) && Long.valueOf(42L).equals(userId)) {
                 return Optional.of(ClassroomRole.STUDENT);
             }
-            if (Long.valueOf(7L).equals(classroomId) && Long.valueOf(43L).equals(userId)) {
+            if (Long.valueOf(7L).equals(classroomId) && (Long.valueOf(43L).equals(userId)
+                    || Long.valueOf(44L).equals(userId))) {
                 return Optional.of(ClassroomRole.TEACHER);
             }
             return Optional.empty();
@@ -194,10 +195,49 @@ class ClassroomAuthorizationServiceTest {
     }
 
     @Test
-    void allowsTeacherToRemoveAnotherUserFromClassroom() {
+    void allowsTeacherToRemoveStudentFromClassroom() {
         JwtAuthenticationToken authentication = jwtAuthenticationToken("43", Map.of("name", "Jane"));
 
         assertDoesNotThrow(() -> authorizationService.ensureCanRemoveMember(authentication, 7L, 42L));
+    }
+
+    @Test
+    void forbidsTeacherFromRemovingAnotherTeacher() {
+        JwtAuthenticationToken authentication =
+                jwtAuthenticationToken("43", Map.of("name", "Jane"));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> authorizationService.ensureCanRemoveMember(
+                        authentication, 7L, 44L)
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
+    }
+
+    @Test
+    void allowsTeacherToRemoveThemselves() {
+        JwtAuthenticationToken authentication =
+                jwtAuthenticationToken("43", Map.of("name", "Jane"));
+
+        assertDoesNotThrow(
+                () -> authorizationService.ensureCanRemoveMember(
+                        authentication, 7L, 43L)
+        );
+    }
+
+    @Test
+    void forbidsTeacherFromRemovingNonMember() {
+        JwtAuthenticationToken authentication =
+                jwtAuthenticationToken("43", Map.of("name", "Jane"));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> authorizationService.ensureCanRemoveMember(
+                        authentication, 7L, 99L)
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
     }
 
     @Test
