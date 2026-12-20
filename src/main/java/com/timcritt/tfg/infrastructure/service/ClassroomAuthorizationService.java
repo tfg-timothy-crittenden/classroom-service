@@ -164,11 +164,17 @@ public class ClassroomAuthorizationService {
             return;
         }
 
-        if (authenticatedUserRole == ClassroomRole.TEACHER) {
+        if (authenticatedUserRole == ClassroomRole.TEACHER
+                && memberRoleService.getRoleInClassroom(classroomId, targetUserId)
+                .filter(role -> role == ClassroomRole.STUDENT)
+                .isPresent()) {
             return;
         }
 
-        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the member, a classroom teacher, or an admin can remove this user");
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Only the member, an admin, or a classroom teacher removing a student can remove this user"
+        );
     }
 
     private Long extractAuthenticatedUserId(Authentication authentication) {
