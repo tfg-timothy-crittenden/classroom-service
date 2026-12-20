@@ -88,6 +88,21 @@ public class ClassroomManagementUseCaseImpl implements ClassroomManagementUseCas
     }
 
     @Override
+    public Classroom updateDetails(Long classroomId, String name, String description) {
+        Classroom classroom = classroomRepository.findById(classroomId);
+
+        if (classroom == null) {
+            throw new ClassroomNotFoundException(classroomId);
+        }
+
+        classroom.setName(name);
+        classroom.setDescription(description);
+        classroom.setUpdatedAt(java.time.Instant.now());
+
+        return classroomRepository.save(classroom);
+    }
+
+    @Override
     public Classroom assignTeacherToClassroom(Long classroomId, Long userId) {
         Classroom classroom = classroomRepository.findById(classroomId);
 
