@@ -22,6 +22,8 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -86,4 +88,70 @@ class ClassroomControllerTest {
 
         verify(classroomSummaryQueryService).getAllClassroomSummaries();
     }
+
+    @Test
+    void updateClassroomDetails_admin_returnsNoContent() throws Exception {
+        var admin = new UsernamePasswordAuthenticationToken(
+                "admin", "n/a",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+        );
+
+        mockMvc.perform(patch("/api/classrooms/7")
+                        .principal(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"New name\",\"description\":\"New description\"}"))
+                .andExpect(status().isNoContent());
+
+        verify(classroomManagementService)
+                .updateDetails(7L, "New name", "New description");
+    }
+
+    @Test
+    void updateClassroomDetails_student_returnsForbidden() throws Exception {
+        var student = new UsernamePasswordAuthenticationToken(
+                "student", "n/a",
+                List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))
+        );
+
+        mockMvc.perform(patch("/api/classrooms/7")
+                        .principal(student)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"New name\"}"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(classroomManagementService);
+    }
+
+    @Test
+    void updateClassroomDetails_teacher_returnsForbidden() throws Exception {
+        var teacher = new UsernamePasswordAuthenticationToken(
+                "teacher", "n/a",
+                List.of(new SimpleGrantedAuthority("ROLE_TEACHER"))
+        );
+
+        mockMvc.perform(patch("/api/classrooms/7")
+                        .principal(teacher)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"New name\"}"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(classroomManagementService);
+    }
+
+    @Test
+    void updateClassroomDetails_blankName_returnsBadRequest() throws Exception {
+        var admin = new UsernamePasswordAuthenticationToken(
+                "admin", "n/a",
+                List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
+        );
+
+        mockMvc.perform(patch("/api/classrooms/7")
+                        .principal(admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(classroomManagementService);
+    }
+
 }

@@ -15,6 +15,8 @@ public interface ClassroomManagementUseCase {
 
     Classroom save(Classroom classroom);
 
+    Classroom updateDetails(Long classroomId, String name, String description);
+
     List<MaterialReference> getAllClassroomMaterials(Long classroomId);
 
     List<MaterialReference> getClassroomMaterialsByRole(Long classroomId, ClassroomRole role);

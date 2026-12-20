@@ -75,6 +75,11 @@ public class ClassroomManagementAdapter  {
         return delegate.save(classroom);
     }
 
+    @Transactional
+    public Classroom updateDetails(Long classroomId, String name, String description) {
+        return delegate.updateDetails(classroomId, name, description);
+    }
+
     public Optional<ClassroomRole> getRoleInClassroom(Long classroomId, Long userId) {
         return memberRoleService.getRoleInClassroom(classroomId, userId);
     }

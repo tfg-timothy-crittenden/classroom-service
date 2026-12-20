@@ -228,6 +228,26 @@ public class ClassroomController {
         return ResponseEntity.ok(classroomDtoMapper.toDto(classroom));
     }
 
+    @PatchMapping(
+            value = "/{classroomId}",
+            consumes = MediaType.APPLICATION_JSON_VALUE
+    )
+    public ResponseEntity<Void> updateClassroomDetails(
+            Authentication authentication,
+            @PathVariable Long classroomId,
+            @Valid @RequestBody UpdateClassroomDetailsRequest request
+    ) {
+        classroomAuthorizationService.ensureSystemAdmin(authentication);
+
+        classroomManagementAdapter.updateDetails(
+                classroomId,
+                request.getName(),
+                request.getDescription()
+        );
+
+        return ResponseEntity.noContent().build();
+    }
+
     //Only for authenticated admins
     @DeleteMapping("/{classroomId}")
     public ResponseEntity<Void> deleteClassroom(Authentication authentication, @PathVariable Long classroomId) {
